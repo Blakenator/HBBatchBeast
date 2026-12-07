@@ -34,6 +34,12 @@ export interface SplitRunResult {
   sourcePath: string;
   outputs: SplitRunOutput[];
   backupPath?: string;
+  /**
+   * Files moved into the split-sources backup area for this split: the source
+   * plus any original subtitle sidecars. Replaced overwrite targets are not
+   * included because they live under `split-overwrites`.
+   */
+  backupPaths?: string[];
   originalKept: boolean;
   warnings: string[];
   /** Subtitle files written for the segments; removed again on undo. */
@@ -395,10 +401,15 @@ export async function executeSplitTask(
     const { backupPath, originalKept, sidecarBackups } =
       await applyOriginalPolicy(task, appPaths);
     const allSidecarBackups = [...sidecarBackups, ...replacedSidecars];
+    const backupPaths = [
+      ...(backupPath ? [backupPath] : []),
+      ...sidecarBackups.map((sidecar) => sidecar.backupPath),
+    ];
     return {
       sourcePath: plan.sourcePath,
       outputs,
       ...(backupPath ? { backupPath } : {}),
+      ...(backupPaths.length > 0 ? { backupPaths } : {}),
       originalKept,
       warnings,
       ...(sidecarOutputs.length > 0 ? { sidecarOutputs } : {}),

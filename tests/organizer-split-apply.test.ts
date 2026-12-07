@@ -246,6 +246,7 @@ describe('executeSplitTask', () => {
     expect(result.originalKept).toBe(false);
     expect(fs.existsSync(source)).toBe(false);
     expect(result.backupPath).toBeTruthy();
+    expect(result.backupPaths).toEqual([result.backupPath]);
     expect(fs.readFileSync(result.backupPath as string, 'utf8')).toBe(
       '0123456789',
     );

@@ -85,6 +85,10 @@ import {
 } from './organizer/split/blackFrameCache';
 import { readSplitThumbnails } from './organizer/split/thumbnails';
 import {
+  deleteSplitBackups,
+  listSplitBackups,
+} from './organizer/split/backups';
+import {
   plexDatabaseCandidates,
   plexExecutableCandidates,
   plexServiceHint,
@@ -482,6 +486,10 @@ export const BackendHandlers: BackendSyncHandlersType<
       configured: resolveGlobalSettings(loadConfiguration(app)).ffmpegPath,
       home: app.getPath('home'),
     }),
+  [PROMISE_CHANNEL.OrganizeListSplitBackups]: ({ app }) =>
+    listSplitBackups(prepareAppPaths(app)),
+  [PROMISE_CHANNEL.OrganizeDeleteSplitBackups]: ({ app, args }) =>
+    deleteSplitBackups(prepareAppPaths(app), args.paths),
   [PROMISE_CHANNEL.OrganizeProbeSplit]: async ({ app, args }) => {
     const probe = await probeSplitSource(args.path);
     if (!args.markerTimes || args.markerTimes.length === 0) return probe;

@@ -2108,6 +2108,9 @@ export async function applyOrganizePlan(
         ...(splitResult.backupPath
           ? { backupPath: splitResult.backupPath }
           : {}),
+        ...(splitResult.backupPaths?.length
+          ? { backupPaths: splitResult.backupPaths }
+          : {}),
         originalKept: splitResult.originalKept,
       });
       result.warnings.push(...splitResult.warnings);

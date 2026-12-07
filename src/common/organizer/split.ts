@@ -228,6 +228,31 @@ export interface SplitFfmpegStatus {
   source: 'configured' | 'bundled' | 'path';
 }
 
+/** One original file kept in the split-sources backup area. */
+export interface SplitBackupEntry {
+  /** Absolute path used for deletion. */
+  path: string;
+  /** Path relative to the split-sources root, using `/` separators. */
+  relativePath: string;
+  sizeBytes: number;
+  /** File modification time in milliseconds since the epoch. */
+  modifiedAt: number;
+}
+
+export interface SplitBackupListing {
+  /** `AppPaths.backupDir/split-sources`. */
+  rootDir: string;
+  entries: SplitBackupEntry[];
+  totalBytes: number;
+}
+
+export interface SplitBackupDeleteResult {
+  deleted: string[];
+  freedBytes: number;
+  /** Per-file failures and paths outside the split backup area. */
+  warnings: string[];
+}
+
 /** Progress from the black-frame scan that powers the split divider tools. */
 export interface OrganizeBlackScanProgress {
   /** 0–100; stays below 100 until ffmpeg finishes. */

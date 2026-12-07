@@ -7,6 +7,7 @@ import {
   APP_CONFIG_SCHEMA_VERSION,
   ASYNC_CHANNEL,
   AppConfigV2,
+  PROMISE_CHANNEL,
   emptyLibrary,
   createOrganizeSettings,
 } from '../src/common';
@@ -59,12 +60,26 @@ const { mockRefetch, asyncScan, asyncApply } = vi.hoisted(() => ({
 
 vi.mock('../src/frontend/helpers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/frontend/helpers')>()),
-  useBackend: () => ({
-    loading: false,
-    error: undefined,
-    data: undefined,
-    refetch: mockRefetch,
-  }),
+  useBackend: (options: { channel?: string }) => {
+    if (options.channel === PROMISE_CHANNEL.OrganizeListSplitBackups) {
+      return {
+        loading: false,
+        error: undefined,
+        data: {
+          rootDir: '/home/ada/.config/HBBatchBeast/backups/split-sources',
+          entries: [],
+          totalBytes: 0,
+        },
+        refetch: mockRefetch,
+      };
+    }
+    return {
+      loading: false,
+      error: undefined,
+      data: undefined,
+      refetch: mockRefetch,
+    };
+  },
   // Mirrors the real async hook: emits discovery/matching progress, then the
   // finished plan. The parent remounts this runner for every scan. Apply runs
   // through the same hook, so its channel selects the queued apply result.
@@ -719,6 +734,46 @@ describe('OrganizePage', () => {
     expect(
       screen.getByRole('button', { name: /Apply \(1\)/ }),
     ).toBeTruthy();
+  });
+
+  it('opens the split backup cleanup prompt after a split backs up its originals', async () => {
+    asyncScan.plan = planData;
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: /Review and apply/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Scan files/ }));
+    await screen.findByRole('grid', { name: 'Organize review' });
+
+    asyncApply.result = {
+      planId: 'plan-1',
+      renamed: ['/media/tv/Blue Planet II/Season 01/S01E01 - One Ocean.mkv'],
+      skipped: [],
+      failed: [],
+      plexUpdated: 0,
+      historyMoved: 0,
+      pendingHistoryTransfers: 0,
+      warnings: [],
+      splits: [
+        {
+          sourcePath: '/media/tv/Blue Planet II/S01E01.mkv',
+          outputs: [
+            '/media/tv/Blue Planet II/Season 01/S01E01 - One Ocean.mkv',
+          ],
+          backupPath:
+            '/home/ada/.config/HBBatchBeast/backups/split-sources/run/Blue Planet II/S01E01.mkv',
+          backupPaths: [
+            '/home/ada/.config/HBBatchBeast/backups/split-sources/run/Blue Planet II/S01E01.mkv',
+          ],
+          originalKept: false,
+        },
+      ],
+      cancelled: [],
+    };
+
+    fireEvent.click(screen.getByRole('button', { name: /Apply \(1\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm apply' }));
+
+    expect(await screen.findByText('Clean up split backups')).toBeTruthy();
+    expect(screen.getByText('No split backups remain.')).toBeTruthy();
   });
 
   it('bulk use-best-guess unskips the selected rows', async () => {

@@ -281,6 +281,11 @@ export interface OrganizeApplySplitResult {
   outputs: string[];
   /** Where the multi-episode source was moved, when the backup policy ran. */
   backupPath?: string;
+  /**
+   * Every file this split moved into the split-sources backup area, including
+   * subtitle sidecars. Used to preselect this run in the cleanup prompt.
+   */
+  backupPaths?: string[];
   /** True when the original was intentionally left in place. */
   originalKept: boolean;
 }

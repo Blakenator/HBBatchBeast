@@ -1686,6 +1686,7 @@ describe('split apply', () => {
     });
     expect(result.failed).toEqual([]);
     expect(result.splits).toHaveLength(1);
+    expect(result.splits[0]?.backupPaths).toHaveLength(2);
     const journal = readOrganizeJournal(paths);
     const recorded = journal?.splits?.[0];
     expect(recorded?.sidecarOutputs).toHaveLength(2);

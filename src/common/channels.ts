@@ -32,6 +32,8 @@ import type {
   OrganizeSplitPlan,
   OrganizeSplitProbe,
   OrganizeSplitThumbnailFrame,
+  SplitBackupDeleteResult,
+  SplitBackupListing,
   SplitBlackInterval,
   SplitFfmpegStatus,
 } from './organizer/split';
@@ -74,6 +76,8 @@ export enum PROMISE_CHANNEL {
   OrganizeCheckTargets = 'ORGANIZE_CHECK_TARGETS',
   OrganizeEpisodeRuntimes = 'ORGANIZE_EPISODE_RUNTIMES',
   OrganizeFfmpegStatus = 'ORGANIZE_FFMPEG_STATUS',
+  OrganizeListSplitBackups = 'ORGANIZE_LIST_SPLIT_BACKUPS',
+  OrganizeDeleteSplitBackups = 'ORGANIZE_DELETE_SPLIT_BACKUPS',
   OrganizeUndo = 'ORGANIZE_UNDO',
   OrganizeCompletePending = 'ORGANIZE_COMPLETE_PENDING',
   OrganizeReadJournal = 'ORGANIZE_READ_JOURNAL',
@@ -187,6 +191,14 @@ export interface BackendPromiseApi extends BackendSyncApiType<PROMISE_CHANNEL> {
   [PROMISE_CHANNEL.OrganizeFfmpegStatus]: {
     props: void;
     result: SplitFfmpegStatus;
+  };
+  [PROMISE_CHANNEL.OrganizeListSplitBackups]: {
+    props: void;
+    result: SplitBackupListing;
+  };
+  [PROMISE_CHANNEL.OrganizeDeleteSplitBackups]: {
+    props: { paths: string[] };
+    result: SplitBackupDeleteResult;
   };
   [PROMISE_CHANNEL.OrganizeProbeSplit]: {
     props: {

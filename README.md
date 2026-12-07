@@ -225,7 +225,10 @@ Freaky Fred` matches instead of conflicting. When the tag names only the first e
    Plex will be updated. The background job runs renames and splits in parallel and shows a progress
    bar counting the result files (for example 2 of 14, with the current split's own percentage), an
    ETA and a **Cancel apply** action; **Undo last** reverses the
-   previous file moves and split outputs from its journal.
+   previous file moves and split outputs from its journal. After an apply that backed up split
+   originals, a cleanup prompt lists every file in the split backup area with its size and the total
+   disk usage, preselects only the files from that run, and permanently deletes whichever backups are
+   selected; older backups can be selected too.
 
 **One-off organize** starts from the Organize picker (blank) or from a library row’s overflow menu
 (seeded with that library’s folders and organizer defaults). It works on an unsaved copy, so nothing
@@ -304,7 +307,7 @@ Config, presets and run state live in Electron's `userData` directory; logs live
 | `<userData>/run-journal.json`      | state of the last run, used to report an interrupted run                                                 |
 | `<userData>/organize-journal.json` | file moves and Plex changes from the last organize apply, used by **Undo last**                          |
 | `<userData>/organize-pending.json` | watch-history transfers waiting for a Plex rescan                                                        |
-| `<userData>/backups/`              | timestamped Plex database backups taken before an update                                                 |
+| `<userData>/backups/`              | timestamped Plex database backups, plus split originals under `split-sources/` and overwrite backups under `split-overwrites/` |
 | `<userData>/cache/tvdb/`           | cached TVDB search and episode pages                                                                     |
 | `<logs>/`                          | master, error, conversion and scan logs plus filter caches                                               |
 

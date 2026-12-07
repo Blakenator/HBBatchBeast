@@ -58,6 +58,7 @@ import { MultiEpisodeModal } from './MultiEpisodeModal';
 import { NamingRulesEditor } from './NamingRulesEditor';
 import { OrganizePlanTable } from './OrganizePlanTable';
 import { ApplyProgress } from './ApplyProgress';
+import { SplitBackupCleanup } from './SplitBackupCleanup';
 import { SplitModal } from './SplitModal';
 import { ShowMappings } from './ShowMappings';
 import {
@@ -438,6 +439,9 @@ export const OrganizePage: React.FC<OrganizePageProps> = ({
     OrganizePlanItem[]
   >();
   const [splitModalItems, setSplitModalItems] = useState<OrganizePlanItem[]>();
+  const [splitCleanup, setSplitCleanup] = useState<{
+    currentPaths: string[];
+  }>();
   const [applyRequest, setApplyRequest] = useState<{
     plan: OrganizePlan;
     splits: OrganizeSplitPlan[];
@@ -890,6 +894,7 @@ export const OrganizePage: React.FC<OrganizePageProps> = ({
     );
     setCancelling(false);
     setApplying(true);
+    setSplitCleanup(undefined);
     setApplyRequest({
       plan: subset,
       splits: queuedSplits,
@@ -933,6 +938,17 @@ export const OrganizePage: React.FC<OrganizePageProps> = ({
     const completedSources = new Set(
       appliedSplits.map((split) => split.sourcePath),
     );
+    const backupPaths = [
+      ...new Set(
+        appliedSplits.flatMap((split) =>
+          split.backupPaths?.length
+            ? split.backupPaths
+            : split.backupPath
+              ? [split.backupPath]
+              : [],
+        ),
+      ),
+    ];
     const remaining = splitsRef.current.filter(
       (split) => !completedSources.has(split.sourcePath),
     );
@@ -947,6 +963,9 @@ export const OrganizePage: React.FC<OrganizePageProps> = ({
     setCancelling(false);
     setApplyProgress(undefined);
     setApplyRequest(undefined);
+    if (backupPaths.length > 0) {
+      setSplitCleanup({ currentPaths: backupPaths });
+    }
     if (cancelledList.length > 0) {
       toast.info(
         `Apply cancelled; ${cancelledList.length} task(s) did not run.`,
@@ -2246,6 +2265,13 @@ export const OrganizePage: React.FC<OrganizePageProps> = ({
           mediaType={current.mediaType}
           onClose={() => setSplitModalItems(undefined)}
           onSave={saveSplits}
+        />
+      )}
+
+      {splitCleanup && (
+        <SplitBackupCleanup
+          currentPaths={splitCleanup.currentPaths}
+          onClose={() => setSplitCleanup(undefined)}
         />
       )}
 
